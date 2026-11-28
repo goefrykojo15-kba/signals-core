@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace SignalParser
+namespace SignalProcessing.core
 {
     internal static class SingleChannelSignalWriter
     {
