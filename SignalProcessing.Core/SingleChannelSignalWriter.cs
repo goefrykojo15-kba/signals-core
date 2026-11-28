@@ -1,4 +1,4 @@
-﻿using SignalProcessing.core;
+﻿using SignalProcessing.Core;
 using System.Globalization;
 using System.IO;
 
