@@ -1,6 +1,6 @@
 ﻿using System.Linq;
 
-namespace SignalParser2
+namespace SignalProcessing.core
 {
     // Moving-average filter that needs the whole signal at once
     public static class OfflineFilter
