@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace SignalParser2
+namespace SignalProcessing.core
 {
     // Detects pieces of a signal that leave the allowed range [min, max]
     public class SingleChannelRangeAnalyzer
