@@ -1,23 +1,22 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using SignalProcessing.core;
+using System.Globalization;
 using System.IO;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace SignalProcessing.core
+namespace SignalProcessing.Core
 {
-    internal static class SingleChannelSignalWriter
+    // Writes a signal to a csv file
+    public static class SingleChannelSignalWriter
     {
-        public static void Write(SignalChannelSignal obj, string filePath)
+        public static void Write(SingleChannelSignal signal, string filePath)
         {
             using (StreamWriter writer = new StreamWriter(filePath))
             {
-                writer.WriteLine(obj.Freq);
-                foreach(double element in obj.Value)
-                {
-                    writer.WriteLine(element);
-                }
+                // First line: the frequency
+                writer.WriteLine("Frequency," + signal.Frequency.ToString(CultureInfo.InvariantCulture));
+
+                // Then one value per line
+                foreach (float value in signal.Values)
+                    writer.WriteLine(value.ToString("R", CultureInfo.InvariantCulture));
             }
         }
     }
