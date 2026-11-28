@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace SignalProcessing.core
+namespace SignalProcessing.Core
 {
     // Moving-average filter for data arriving in pieces
     public class OnlineFilter
@@ -30,11 +30,11 @@ namespace SignalProcessing.core
                         window.Enqueue(data[i]);
                 }
 
-                window.Enqueue(data[i]); // add newest value
+                window.Enqueue(data[i]);          // add newest value
                 if (window.Count > windowSize)
-                    window.Dequeue(); // drop oldest value
+                    window.Dequeue();             // drop oldest value
 
-                result[i] = window.Average(); // average of the last windowSize values
+                result[i] = window.Average();     // average of the last windowSize values
             }
 
             return result;
