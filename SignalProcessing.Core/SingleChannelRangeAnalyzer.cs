@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace SignalProcessing.core
+namespace SignalProcessing.Core
 {
     // Detects pieces of a signal that leave the allowed range [min, max]
     public class SingleChannelRangeAnalyzer
