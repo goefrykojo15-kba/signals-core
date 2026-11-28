@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 
-namespace SignalParser2
+namespace SignalProcessing.core
 {
     // Moving-average filter for data arriving in pieces
     public class OnlineFilter
