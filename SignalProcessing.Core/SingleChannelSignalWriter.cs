@@ -15,7 +15,7 @@ namespace SignalProcessing.Core
                 writer.WriteLine("Frequency," + signal.Frequency.ToString(CultureInfo.InvariantCulture));
 
                 // Then one value per line
-                foreach (float value in signal.Values)
+                foreach (float value in signal.Data)
                     writer.WriteLine(value.ToString("R", CultureInfo.InvariantCulture));
             }
         }
