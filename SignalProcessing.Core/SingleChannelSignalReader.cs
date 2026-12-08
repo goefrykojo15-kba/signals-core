@@ -36,7 +36,7 @@ namespace SignalProcessing.Core
                     values.Add(float.Parse(line, CultureInfo.InvariantCulture));
                 }
 
-                return new SingleChannelSignal(frequency, values.ToArray());
+                return new SingleChannelSignal(values.ToArray(), frequency);
             }
         }
     }
