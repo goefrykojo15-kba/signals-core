@@ -16,6 +16,13 @@ namespace SignalProcessing.Core
             this.windowSize = windowSize < 1 ? 1 : windowSize;
         }
 
+        // Clears the remembered history: the next Filter call starts a new signal
+        public void Reset()
+        {
+            window.Clear();
+        }
+        
+
         public float[] Filter(float[] data)
         {
             float[] result = new float[data.Length];
