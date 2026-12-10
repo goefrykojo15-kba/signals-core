@@ -81,5 +81,55 @@ namespace SignalProcessing.Core.Tests
             Assert.Throws<ArgumentOutOfRangeException>("windowSize",
                 () => new OnlineFilter(windowSize));
         }
+        // Test 31
+        [Fact]
+        public void Reset_SecondSignal_SameAsNewFilter()
+        {
+            var filter = new OnlineFilter(3);
+            filter.Filter(new float[] { 100, 100, 100 });
+
+            filter.Reset();
+            float[] result = filter.Filter(new float[] { 1, 2, 3, 4, 5 });
+
+            AssertSignal.Equal(new[] { 1f, 4f / 3, 2f, 3f, 4f }, result);
+        }
+
+        // Test 32
+        [Fact]
+        public void Filter_WindowSizeOne_ReturnsInput()
+        {
+            float[] data = { 1, 2, 3, 4, 5 };
+
+            float[] result = new OnlineFilter(1).Filter(data);
+
+            AssertSignal.Equal(data, result);
+        }
+
+        // Test 33 (homework)
+        [Fact]
+        public void Filter_LongSignal_RunningSumDoesNotAccumulateError()
+        {
+            const int n = 200000;
+            const int w = 7;
+            var random = new Random(42);
+            float[] x = new float[n];
+            for (int i = 0; i < n; i++)
+                x[i] = (float)(900 + 200 * random.NextDouble());
+
+            float[] result = new OnlineFilter(w).Filter(x);
+
+            // Reference: every window summed again from scratch in double
+            for (int i = 0; i < n; i++)
+            {
+                double sum = 0;
+                for (int k = i - w + 1; k <= i; k++)
+                    sum += k < 0 ? x[0] : x[k];
+                double expected = sum / w;
+
+                Assert.True(Math.Abs(expected - result[i]) <= 1e-3,
+                    $"Index {i}: expected {expected}, actual {result[i]}");
+            }
+        }
+
     }
 }
