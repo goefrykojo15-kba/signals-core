@@ -5,30 +5,30 @@ namespace SignalProcessing.Core
     // Stores one signal: its sampling frequency and its values
     public class SingleChannelSignal
     {
-        public float Frequency { get; private set; }  // samples per second (Hz)
-        public float[] Values { get; private set; }   // the sample values
+        public float Frequency { get; }  // samples per second (Hz)
+        public float[] Data { get; }   // the sample values
 
-        public SingleChannelSignal(float frequencyVal, float[] valuesVal)
+        public SingleChannelSignal(float[] data, float frequency)
         {
-            if (frequencyVal <= 0)
-                throw new ArgumentOutOfRangeException(nameof(frequencyVal),
+            if (frequency <= 0)
+                throw new ArgumentOutOfRangeException(nameof(frequency),
                     "Sampling frequency must be positive");
-            if (valuesVal == null)
-                throw new ArgumentNullException(nameof(valuesVal));
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
 
-            Frequency = frequencyVal;
-            Values = valuesVal;
+            Frequency = frequency;
+            Data = data;
         }
 
-        public int Count => Values.Length;            // number of samples
+        public int Count => Data.Length;            // number of samples
         public float Period => 1f / Frequency;        // time between samples (s)
         public float Duration => Count / Frequency;   // total length (s)
 
         // Time of each sample: 0, 1/f, 2/f, ...
         public float[] GetTimes()
         {
-            float[] timeticks = new float[Values.Length];
-            for (int i = 0; i < Values.Length; i++)
+            float[] timeticks = new float[Data.Length];
+            for (int i = 0; i < Data.Length; i++)
                 timeticks[i] = i / Frequency;
             return timeticks;
         }

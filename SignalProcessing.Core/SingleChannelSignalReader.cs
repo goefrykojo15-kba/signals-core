@@ -1,43 +1,60 @@
-﻿using SignalProcessing.Core;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
 namespace SignalProcessing.Core
 {
-    // Reads a signal from a csv file
+    /// <summary>Reads a signal from a text file: first line - frequency (Hz), then one value per line.</summary>
     public static class SingleChannelSignalReader
     {
+        /// <param name="filePath">Path of the file to read.</param>
+        /// <returns>The signal from the file.</returns>
+        /// <exception cref="ArgumentNullException">filePath is null.</exception>
+        /// <exception cref="InvalidDataException">The file is empty, a line is not a number,
+        /// or the frequency is not positive. The message gives the line number.</exception>
         public static SingleChannelSignal Read(string filePath)
         {
+            if (filePath == null)
+                throw new ArgumentNullException(nameof(filePath));
+
             using (StreamReader reader = new StreamReader(filePath))
             {
-                // First line: "Frequency,100"
+                // Line 1: frequency
                 string header = reader.ReadLine();
                 if (header == null)
-                    throw new FormatException("File is empty");
+                    throw new InvalidDataException("Line 1: the file is empty");
 
-                string[] parts = header.Split(',');
-                if (parts.Length != 2 || parts[0] != "Frequency")
-                    throw new FormatException("Invalid file header");
+                float frequency = ParseNumber(header, 1);
+                if (frequency <= 0)
+                    throw new InvalidDataException("Line 1: frequency must be positive");
 
-                float frequency = float.Parse(parts[1], CultureInfo.InvariantCulture);
-
-                // Remaining lines: values
+                // Lines 2, 3, ...: values
                 List<float> values = new List<float>();
-                while (true)
+                int lineNumber = 1;
+                string line;
+                while ((line = reader.ReadLine()) != null)
                 {
-                    string line = reader.ReadLine();
-                    if (line == null)
-                        break;                 // end of file
+                    lineNumber++;
                     if (line.Trim() == "")
-                        continue;              // skip empty lines
-                    values.Add(float.Parse(line, CultureInfo.InvariantCulture));
+                        continue;                       // allow empty lines
+                    values.Add(ParseNumber(line, lineNumber));
                 }
 
-                return new SingleChannelSignal(frequency, values.ToArray());
+                return new SingleChannelSignal(values.ToArray(), frequency);
             }
+        }
+
+        // Converts one line to a number or throws InvalidDataException with the line number
+        private static float ParseNumber(string text, int lineNumber)
+        {
+            float value;
+            if (!float.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out value)
+                || float.IsNaN(value) || float.IsInfinity(value))
+            {
+                throw new InvalidDataException($"Line {lineNumber}: \"{text}\" is not a number");
+            }
+            return value;
         }
     }
 }
