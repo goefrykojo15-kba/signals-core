@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace SignalProcessing.Core
 {
@@ -8,10 +6,9 @@ namespace SignalProcessing.Core
     /// Keeps its state between Filter calls.</summary>
     public class OnlineFilter
     {
-        private readonly int windowSize;
-
-        // The last windowSize values seen so far (kept between calls)
-        private readonly Queue<float> window = new Queue<float>();
+        private readonly int _windowSize;
+        private readonly CircularBuffer<float> _window;   // the current window of samples
+        private double _sum;                              // sum of the samples in the window
 
         /// <param name="windowSize">Window length in samples, positive.</param>
         /// <exception cref="ArgumentOutOfRangeException">windowSize is not positive.</exception>
@@ -20,13 +17,16 @@ namespace SignalProcessing.Core
             if (windowSize <= 0)
                 throw new ArgumentOutOfRangeException(nameof(windowSize),
                     "Window size must be positive");
-            this.windowSize = windowSize;
+
+            _windowSize = windowSize;
+            _window = new CircularBuffer<float>(windowSize);
         }
 
-        /// <summary>Clears the history: the next Filter call starts a new signal.</summary>
+        /// <summary>Clears the state: the next Filter call starts a new signal.</summary>
         public void Reset()
         {
-            window.Clear();
+            _window.Clear();
+            _sum = 0;
         }
 
         /// <summary>Filters the next fragment of the signal.</summary>
@@ -42,19 +42,24 @@ namespace SignalProcessing.Core
 
             for (int i = 0; i < data.Length; i++)
             {
-                // Very first sample of the signal: no history yet,
-                // so pretend the past was equal to this value
-                if (window.Count == 0)
+                float x = data[i];
+
+                // First sample of a signal: the "past" equals x0
+                if (_window.Count == 0)
                 {
-                    for (int j = 0; j < windowSize - 1; j++)
-                        window.Enqueue(data[i]);
+                    for (int j = 0; j < _windowSize - 1; j++)
+                        _window.Add(x);
+                    _sum = (double)(_windowSize - 1) * x;
                 }
 
-                window.Enqueue(data[i]);
-                if (window.Count > windowSize)
-                    window.Dequeue();
+                // The oldest sample is about to be pushed out: remove it from the sum
+                if (_window.IsFull)
+                    _sum -= _window[0];
 
-                result[i] = window.Average();
+                _window.Add(x);
+                _sum += x;
+
+                result[i] = (float)(_sum / _windowSize);
             }
 
             return result;
