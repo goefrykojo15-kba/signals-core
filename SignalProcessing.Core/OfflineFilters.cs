@@ -1,14 +1,28 @@
-﻿using System.Linq;
+﻿using System;
+using System.Linq;
 
 namespace SignalProcessing.Core
 {
-    // Moving-average filter that needs the whole signal at once
+    /// <summary>Centered moving-average filter for a whole signal.</summary>
     public static class OfflineFilter
     {
+        /// <summary>y[i] = (x[i-M] + ... + x[i+M]) / windowSize, M = (windowSize - 1) / 2.
+        /// Outside the signal the first / last value is used.</summary>
+        /// <param name="data">Signal values. Not changed.</param>
+        /// <param name="windowSize">Window length in samples, positive and odd.</param>
+        /// <returns>New array of the same length.</returns>
+        /// <exception cref="ArgumentNullException">data is null.</exception>
+        /// <exception cref="ArgumentOutOfRangeException">windowSize is not positive or is even.</exception>
         public static float[] Filter(float[] data, int windowSize)
         {
-            if (data.Length == 0 || windowSize <= 1)
-                return data.ToArray();   // nothing to do: return a copy
+            if (data == null)
+                throw new ArgumentNullException(nameof(data));
+            if (windowSize <= 0 || windowSize % 2 == 0)
+                throw new ArgumentOutOfRangeException(nameof(windowSize),
+                    "Window size must be positive and odd");
+
+            if (data.Length == 0)
+                return new float[0];
 
             int m = (windowSize - 1) / 2;
 
@@ -18,7 +32,6 @@ namespace SignalProcessing.Core
                                          .Concat(Enumerable.Repeat(data[data.Length - 1], m))
                                          .ToArray();
 
-            // y[i] = average of extended[i .. i + windowSize - 1]
             return Enumerable.Range(0, data.Length)
                              .Select(i => extended.Skip(i).Take(windowSize).Average())
                              .ToArray();
